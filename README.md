@@ -1,4 +1,4 @@
-﻿# Object Detection Project
+
 # Object Detection Project
 
 ## License
