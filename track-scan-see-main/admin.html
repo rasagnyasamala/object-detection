@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Traffic Detection System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/lucide-static@0.321.0/font/lucide.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .sidebar-link:hover { background: rgba(255,255,255,0.1); }
+    .sidebar-link.active { background: rgba(59,130,246,0.2); border-left: 3px solid #3b82f6; }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div class="min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col">
+      <div class="p-6 border-b border-slate-800">
+        <h1 class="text-xl font-bold flex items-center gap-2">
+          <i data-lucide="shield" class="w-6 h-6 text-blue-400"></i>
+          Admin Panel
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">Traffic Detection System</p>
+      </div>
+      
+      <nav class="flex-1 p-4 space-y-2">
+        <a href="#" onclick="showTab('dashboard')" id="nav-dashboard" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-lg transition">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" onclick="showTab('users')" id="nav-users" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg transition">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span>Users</span>
+        </a>
+        <a href="#" onclick="showTab('history')" id="nav-history" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg transition">
+          <i data-lucide="history" class="w-5 h-5"></i>
+          <span>Detection History</span>
+        </a>
+        <a href="#" onclick="showTab('stats')" id="nav-stats" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg transition">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span>Statistics</span>
+        </a>
+        <a href="#" onclick="showTab('settings')" id="nav-settings" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg transition">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+      
+      <div class="p-4 border-t border-slate-800">
+        <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 transition text-slate-300">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          <span>Back to App</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+      <!-- Header -->
+      <header class="bg-white border-b px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h2 class="text-2xl font-bold" id="page-title">Dashboard</h2>
+          <p class="text-slate-500" id="page-subtitle">System overview and quick stats</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <button onclick="refreshData()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            Refresh
+          </button>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+              A
+            </div>
+            <div>
+              <p class="font-medium">Admin</p>
+              <p class="text-sm text-slate-500">Administrator</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="p-8" id="content">
+        <!-- Dashboard Tab -->
+        <div id="tab-dashboard">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-sm p-6 border">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-slate-500 text-sm">Total Users</p>
+                  <p class="text-3xl font-bold" id="stat-total-users">-</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <i data-lucide="users" class="w-6 h-6 text-blue-600"></i>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6 border">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-slate-500 text-sm">Total Detections</p>
+                  <p class="text-3xl font-bold" id="stat-total-detections">-</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                  <i data-lucide="car" class="w-6 h-6 text-green-600"></i>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6 border">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-slate-500 text-sm">Today's Detections</p>
+                  <p class="text-3xl font-bold" id="stat-today-detections">-</p>
+                </div>
+                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                  <i data-lucide="activity" class="w-6 h-6 text-purple-600"></i>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6 border">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-slate-500 text-sm">API Status</p>
+                  <p class="text-3xl font-bold text-green-600" id="stat-api-status">Online</p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                  <i data-lucide="server" class="w-6 h-6 text-green-600"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-sm p-6 border">
+              <h3 class="text-lg font-semibold mb-4">System Information</h3>
+              <div class="space-y-3" id="system-info">
+                <div class="flex justify-between py-2 border-b">
+                  <span class="text-slate-500">Model Status</span>
+                  <span class="font-medium text-green-600">Loaded</span>
+                </div>
+                <div class="flex justify-between py-2 border-b">
+                  <span class="text-slate-500">OCR Engine</span>
+                  <span class="font-medium" id="ocr-engine">EasyOCR</span>
+                </div>
+                <div class="flex justify-between py-2 border-b">
+                  <span class="text-slate-500">GPU Available</span>
+                  <span class="font-medium" id="gpu-status">Checking...</span>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6 border">
+              <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+              <div class="space-y-3">
+                <button onclick="resetAllStats()" class="w-full px-4 py-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 flex items-center gap-3">
+                  <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                  Reset All Statistics
+                </button>
+                <button onclick="clearHistory()" class="w-full px-4 py-3 bg-orange-50 text-orange-600 rounded-lg hover:bg-orange-100 flex items-center gap-3">
+                  <i data-lucide="trash-2" class="w-5 h-5"></i>
+                  Clear Detection History
+                </button>
+                <button onclick="exportData()" class="w-full px-4 py-3 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 flex items-center gap-3">
+                  <i data-lucide="download" class="w-5 h-5"></i>
+                  Export Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="tab-users" class="hidden">
+          <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+            <div class="p-4 border-b flex items-center justify-between">
+              <h3 class="text-lg font-semibold">User Management</h3>
+              <button onclick="loadUsers()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                Refresh Users
+              </button>
+            </div>
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total Detections</th>
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Today</th>
+                  <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" id="users-table">
+                <tr>
+                  <td colspan="6" class="px-6 py-8 text-center text-slate-500">Loading users...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="tab-history" class="hidden">
+          <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+            <div class="p-4 border-b flex items-center justify-between">
+              <h3 class="text-lg font-semibold">Detection History</h3>
+              <button onclick="clearAllHistory()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                Clear All History
+              </button>
+            </div>
+            <table class="w-full">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">File</th>
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Detections</th>
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Avg Confidence</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Timestamp</th>
+                  <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" id="history-table">
+                <tr>
+                  <td colspan="7" class="px-6 py-8 text-center text-slate-500">Loading history...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="tab-stats" class="hidden">
+          <div class="bg-white rounded-xl shadow-sm border p-6">
+            <h3 class="text-lg font-semibold mb-4">Detection Statistics</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-slate-500">Total Detections (All Time)</p>
+                <p class="text-2xl font-bold" id="stats-total">0</p>
+              </div>
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-slate-500">Today's Detections</p>
+                <p class="text-2xl font-bold" id="stats-today">0</p>
+              </div>
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-slate-500">Total Vehicles</p>
+                <p class="text-2xl font-bold" id="stats-vehicles">0</p>
+              </div>
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-slate-500">Total Plates</p>
+                <p class="text-2xl font-bold" id="stats-plates">0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="hidden">
+          <div class="bg-white rounded-xl shadow-sm border p-6">
+            <h3 class="text-lg font-semibold mb-4">System Settings</h3>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                  <p class="font-medium">API Server</p>
+                  <p class="text-sm text-slate-500">http://localhost:5000</p>
+                </div>
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">Connected</span>
+              </div>
+              <div class="flex items-center justify-between p-4 border rounded-lg">
+                <div>
+                  <p class="font-medium">Frontend Server</p>
+                  <p class="text-sm text-slate-500">http://localhost:8080</p>
+                </div>
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">Running</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    // API Configuration
+    const API_BASE = 'http://localhost:5000/api';
+
+    // Tab Navigation
+    function showTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+      // Show selected tab
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      
+      // Update nav
+      document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+      document.getElementById(`nav-${tabName}`).classList.add('active');
+      
+      // Update title
+      const titles = {
+        'dashboard': ['Dashboard', 'System overview and quick stats'],
+        'users': ['Users', 'Manage registered users'],
+        'history': ['History', 'View detection history'],
+        'stats': ['Statistics', 'Detailed detection statistics'],
+        'settings': ['Settings', 'System configuration']
+      };
+      document.getElementById('page-title').textContent = titles[tabName][0];
+      document.getElementById('page-subtitle').textContent = titles[tabName][1];
+      
+      // Load data for tab
+      if (tabName === 'users') loadUsers();
+      if (tabName === 'history') loadHistory();
+      if (tabName === 'stats') loadStats();
+    }
+
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // API Functions
+    async function fetchAPI(endpoint) {
+      try {
+        const response = await fetch(`${API_BASE}${endpoint}`);
+        return await response.json();
+      } catch (error) {
+        console.error('API Error:', error);
+        return null;
+      }
+    }
+
+    // Load Dashboard Data
+    async function loadDashboard() {
+      // Health check
+      const health = await fetchAPI('/health');
+      if (health) {
+        document.getElementById('ocr-engine').textContent = health.ocrEngine || 'Unknown';
+        document.getElementById('gpu-status').textContent = health.gpuAvailable ? 'Yes' : 'No';
+        document.getElementById('stat-api-status').textContent = health.status === 'online' ? 'Online' : 'Offline';
+      }
+
+      // Stats
+      const stats = await fetchAPI('/stats');
+      if (stats) {
+        document.getElementById('stat-total-detections').textContent = stats.totalDetections || 0;
+        document.getElementById('stat-today-detections').textContent = stats.todayDetections || 0;
+      }
+
+      // Users
+      const users = await fetchAPI('/auth/users');
+      if (users) {
+        document.getElementById('stat-total-users').textContent = users.users ? users.users.length : 0;
+      }
+    }
+
+    // Load Users
+    async function loadUsers() {
+      const result = await fetchAPI('/auth/users');
+      const tbody = document.getElementById('users-table');
+      
+      if (!result || !result.users || result.users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-slate-500">No users found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = result.users.map(user => `
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
+                ${user.name.charAt(0).toUpperCase()}
+              </div>
+              <span class="font-medium">${user.name}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-slate-500">${user.email}</td>
+          <td class="px-6 py-4">
+            <span class="px-2 py-1 ${user.isAdmin ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700'} rounded-full text-xs">
+              ${user.isAdmin ? 'Admin' : 'User'}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-right font-medium">${user.totalDetections || 0}</td>
+          <td class="px-6 py-4 text-right text-slate-500">${user.todayDetections || 0}</td>
+          <td class="px-6 py-4 text-center">
+            ${!user.isAdmin ? `<button onclick="deleteUser('${user.id}', '${user.name}')" class="text-red-600 hover:text-red-800">Delete</button>` : '<span class="text-slate-400">-</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Load History
+    async function loadHistory() {
+      const result = await fetchAPI('/history?limit=50');
+      const tbody = document.getElementById('history-table');
+      
+      if (!result || !result.history || result.history.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-slate-500">No history found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = result.history.map(item => `
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-slate-500 text-sm">${item.id.substring(0, 8)}...</td>
+          <td class="px-6 py-4 capitalize">${item.type}</td>
+          <td class="px-6 py-4">${item.filename || 'N/A'}</td>
+          <td class="px-6 py-4 text-right font-medium">${item.detectionCount || 0}</td>
+          <td class="px-6 py-4 text-right">${(item.avgConfidence * 100).toFixed(1)}%</td>
+          <td class="px-6 py-4 text-slate-500 text-sm">${new Date(item.timestamp).toLocaleString()}</td>
+          <td class="px-6 py-4 text-center">
+            <button onclick="deleteHistoryItem('${item.id}')" class="text-red-600 hover:text-red-800 text-sm">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Load Stats
+    async function loadStats() {
+      const stats = await fetchAPI('/stats');
+      if (stats) {
+        document.getElementById('stats-total').textContent = stats.totalDetections || 0;
+        document.getElementById('stats-today').textContent = stats.todayDetections || 0;
+        document.getElementById('stats-vehicles').textContent = stats.totalVehicles || 0;
+        document.getElementById('stats-plates').textContent = stats.totalPlates || 0;
+      }
+    }
+
+    // Actions
+    async function resetAllStats() {
+      if (!confirm('Are you sure you want to reset ALL statistics to zero?')) return;
+      
+      try {
+        await fetch(`${API_BASE}/stats`, { method: 'POST' });
+        alert('Statistics have been reset!');
+        loadDashboard();
+      } catch (e) {
+        alert('Failed to reset statistics');
+      }
+    }
+
+    async function clearHistory() {
+      if (!confirm('Are you sure you want to clear all detection history?')) return;
+      
+      try {
+        await fetch(`${API_BASE}/history`, { method: 'DELETE' });
+        alert('History cleared!');
+        loadHistory();
+      } catch (e) {
+        alert('Failed to clear history');
+      }
+    }
+
+    async function clearAllHistory() {
+      if (!confirm('Are you sure you want to clear ALL detection history? This cannot be undone.')) return;
+      
+      try {
+        await fetch(`${API_BASE}/history`, { method: 'DELETE' });
+        alert('All history cleared!');
+        loadHistory();
+      } catch (e) {
+        alert('Failed to clear history');
+      }
+    }
+
+    async function deleteUser(userId, userName) {
+      if (!confirm(`Are you sure you want to delete user "${userName}"?`)) return;
+      
+      try {
+        const result = await fetch(`${API_BASE}/auth/user/${userId}`, { method: 'DELETE' });
+        const data = await result.json();
+        if (result.ok) {
+          alert('User deleted!');
+          loadUsers();
+        } else {
+          alert(data.error || 'Failed to delete user');
+        }
+      } catch (e) {
+        alert('Failed to delete user');
+      }
+    }
+
+    async function deleteHistoryItem(itemId) {
+      if (!confirm('Delete this history item?')) return;
+      
+      try {
+        await fetch(`${API_BASE}/history/${itemId}`, { method: 'DELETE' });
+        loadHistory();
+      } catch (e) {
+        alert('Failed to delete item');
+      }
+    }
+
+    function exportData() {
+      alert('Export functionality - Coming soon!');
+    }
+
+    function refreshData() {
+      const activeTab = document.querySelector('.sidebar-link.active').id.replace('nav-', '');
+      showTab(activeTab);
+      loadDashboard();
+    }
+
+    // Initialize
+    loadDashboard();
+  </script>
+</body>
+</html>
+

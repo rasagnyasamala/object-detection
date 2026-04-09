@@ -1,0 +1,13 @@
+names:
+  0: person
+  1: bicycle
+  2: car
+  3: motorcycle
+  4: bus
+  5: truck
+  6: train
+  7: license_plate
+nc: 8
+path: yolo_dataset
+train: images/train
+val: images/val
